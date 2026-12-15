@@ -89,17 +89,41 @@ async function buildFilters() {
 
     const bar = document.querySelector('#filters');
 
+    function setActiveButton(selectedButton) {
+        const buttons = bar.querySelectorAll('button');
+
+        buttons.forEach(button => {
+            button.classList.remove('active');
+            button.setAttribute('aria-pressed', 'false');
+        });
+
+        selectedButton.classList.add('active');
+        selectedButton.setAttribute('aria-pressed', 'true');
+    }
+
     const all = document.createElement('button');
     all.textContent = 'All';
-    all.addEventListener('click', () => loadItems());
+
+    all.addEventListener('click', () => {
+        setActiveButton(all);
+        loadItems();
+    });
+
     bar.append(all);
 
     for (const term of terms) {
         const btn = document.createElement('button');
         btn.textContent = toText(term.name);
-        btn.addEventListener('click', () => loadItems(term.id));
+
+        btn.addEventListener('click', () => {
+            setActiveButton(btn);
+            loadItems(term.id);
+        });
+
         bar.append(btn);
     }
+
+    setActiveButton(all);
 }
 
 async function start() {
