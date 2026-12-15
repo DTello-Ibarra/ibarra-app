@@ -72,11 +72,27 @@ function renderItems(items) {
     }
 }
 
-async function loadItems(termId) {
+let activeCategory = null;
+
+async function loadItems(termId = activeCategory) {
+    activeCategory = termId;
+
+    const searchTerm = document.querySelector(
+    '#search-input'
+).value
+    .toLowerCase()
+    .replace(/\b(food|foods|dish|dishes|menu|show|me)\b/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+
     let path = POST_TYPE + '?per_page=24&_embed';
 
     if (termId) {
         path += '&' + TAXONOMY + '=' + encodeURIComponent(termId);
+    }
+
+    if (searchTerm) {
+        path += '&search=' + encodeURIComponent(searchTerm);
     }
 
     renderItems(await getJSON(path));
@@ -105,8 +121,9 @@ async function buildFilters() {
     all.textContent = 'All';
 
     all.addEventListener('click', () => {
-        setActiveButton(all);
-        loadItems();
+    setActiveButton(all);
+    document.querySelector('#search-input').value = '';
+    loadItems(null);
     });
 
     bar.append(all);
@@ -135,5 +152,13 @@ async function start() {
             'Could not load content. ' + err.message;
     }
 }
+
+document.querySelector('#search-form').addEventListener(
+    'submit',
+    (event) => {
+        event.preventDefault();
+        loadItems();
+    }
+);
 
 start();
