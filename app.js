@@ -1,7 +1,7 @@
 // CMS 2 Lab 7 starter
 const POST_TYPE = 'menu_item';
 const TAXONOMY = 'menu_category';
-const API = '/wp-json/wp/v2/';
+const API = new URL('../wp-json/wp/v2/', window.location.href).href;
 
 // Turn rendered HTML into plain text
 function toText(html) {
